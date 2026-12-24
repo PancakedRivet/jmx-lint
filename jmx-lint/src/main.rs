@@ -12,12 +12,14 @@ use quick_xml::reader::Reader;
 
 mod http_client;
 mod javascript;
+mod jmeter_elements;
 mod jmx;
 mod paths;
 mod properties;
 mod suppressions;
 mod transaction_children;
 mod transaction_names;
+mod unique_result_names;
 
 use suppressions::Suppressions;
 
@@ -69,6 +71,12 @@ struct Lints {
         help = "Check result labels against their transaction controller stem"
     )]
     transaction_child_names: bool,
+
+    #[arg(
+        long,
+        help = "Check that sampler and transaction result names are unique"
+    )]
+    unique_result_names: bool,
 }
 
 impl Lints {
@@ -102,6 +110,10 @@ impl Lints {
                 transaction_child_names: self.transaction_child_names,
                 ..Self::default()
             },
+            Self {
+                unique_result_names: self.unique_result_names,
+                ..Self::default()
+            },
         ]
         .into_iter()
         .filter(|lint| {
@@ -112,6 +124,7 @@ impl Lints {
                 || lint.http_client
                 || lint.transaction_controller_names
                 || lint.transaction_child_names
+                || lint.unique_result_names
         })
         .collect()
     }
@@ -208,6 +221,7 @@ struct Collectors {
     http_client: Option<http_client::Collector>,
     transaction_names: Option<transaction_names::Collector>,
     transaction_children: Option<transaction_children::Collector>,
+    unique_result_names: Option<unique_result_names::Collector>,
 }
 
 impl Collectors {
@@ -226,6 +240,9 @@ impl Collectors {
             transaction_children: lints
                 .transaction_child_names
                 .then(transaction_children::Collector::default),
+            unique_result_names: lints
+                .unique_result_names
+                .then(unique_result_names::Collector::default),
         }
     }
 
@@ -284,6 +301,13 @@ impl Collectors {
                 suppressions.contains("transaction-child-names", position),
             )?;
         }
+        if let Some(unique_result_names) = &mut self.unique_result_names {
+            unique_result_names.event(
+                event,
+                position,
+                suppressions.contains("unique-result-names", position),
+            )?;
+        }
         Ok(())
     }
 
@@ -308,6 +332,9 @@ impl Collectors {
         }
         if let Some(transaction_children) = self.transaction_children {
             diagnostics.extend(transaction_children.diagnostics());
+        }
+        if let Some(unique_result_names) = self.unique_result_names {
+            diagnostics.extend(unique_result_names.diagnostics());
         }
         diagnostics
     }

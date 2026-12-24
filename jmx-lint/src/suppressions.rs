@@ -13,6 +13,7 @@ const LINTS: &[&str] = &[
     "http-client",
     "transaction-controller-names",
     "transaction-child-names",
+    "unique-result-names",
 ];
 
 #[derive(Default)]

@@ -145,6 +145,7 @@ fn help_version_and_end_of_options() {
                 String::from_utf8_lossy(&output.stdout).contains("--transaction-controller-names")
             );
             assert!(String::from_utf8_lossy(&output.stdout).contains("--transaction-child-names"));
+            assert!(String::from_utf8_lossy(&output.stdout).contains("--unique-result-names"));
         }
     }
 
@@ -154,6 +155,91 @@ fn help_version_and_end_of_options() {
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("-not-an-option.xml"));
+}
+
+#[test]
+fn checks_unique_result_names_with_suppressions_and_multiple_lints() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let file = fixtures.join("unique-result-names.jmx");
+    let output = cli()
+        .arg("--unique-result-names")
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(1));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    for expected in [
+        "duplicate result name \"A & B\"",
+        "duplicate result name \"shared\"",
+        "duplicate result name \"same-txn\"",
+        "duplicate result name \"suppressed-first\"",
+        "duplicate result name \"suppressed-last\"",
+        "cannot verify dynamic result name",
+        "cannot decode result name",
+        "cannot determine whether element \"com.example.CustomSampler\"",
+        "cannot identify element type",
+        "ModuleController",
+        "IncludeController",
+    ] {
+        assert!(
+            errors.contains(expected),
+            "missing {expected:?} in {errors}"
+        );
+    }
+    assert_eq!(errors.matches("missing result name").count(), 2);
+    assert_eq!(errors.matches("duplicate result name").count(), 5);
+    let shared = errors
+        .lines()
+        .find(|line| line.contains("duplicate result name \"shared\""))
+        .expect("shared duplicate");
+    assert_eq!(shared.matches("at byte ").count(), 5);
+    assert!(shared.contains("transaction controller at byte "));
+    for name in ["suppressed-first", "suppressed-last"] {
+        let line = errors
+            .lines()
+            .find(|line| line.contains(name))
+            .expect("duplicate");
+        assert_eq!(line.matches("at byte ").count(), 2);
+        assert!(line.contains("(suppressed)"));
+    }
+    for unexpected in [
+        "fully-suppressed",
+        "SuppressedPlugin",
+        "duplicate result name \"not a duplicate\"",
+        "duplicate result name \"Shared\"",
+    ] {
+        assert!(
+            !errors.contains(unexpected),
+            "unexpected {unexpected:?} in {errors}"
+        );
+    }
+    assert!(cli().arg(&file).output().expect("run CLI").status.success());
+
+    let valid = cli()
+        .arg("--unique-result-names")
+        .arg(fixtures.join("unique-result-names-valid.jmx"))
+        .arg(fixtures.join("transaction-children-valid.jmx"))
+        .output()
+        .expect("run CLI");
+    assert!(
+        valid.status.success(),
+        "{}",
+        String::from_utf8_lossy(&valid.stderr)
+    );
+
+    let lints = ["--unique-result-names", "--javascript-engine"];
+    let combined = cli().args(lints).arg(&file).output().expect("run CLI");
+    assert_eq!(combined.status.code(), Some(1));
+    let combined_errors = String::from_utf8_lossy(&combined.stderr);
+    assert!(combined_errors.contains("duplicate result name \"shared\""));
+    assert!(combined_errors.contains("JavaScript"));
+    let serial = cli()
+        .args(lints)
+        .args(["--concurrency", "1"])
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(serial.stderr, combined.stderr);
 }
 
 #[test]

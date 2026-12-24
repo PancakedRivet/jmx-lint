@@ -1,0 +1,80 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY unknown "value">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ThreadGroup testname="Group"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="shared"/>
+        <hashTree/>
+        <Sampler testclass="org.apache.jmeter.protocol.jdbc.sampler.JDBCSampler" testname="shared"/>
+        <hashTree/>
+        <JSR223Sampler testname="shared">
+          <stringProp name="scriptLanguage">javascript</stringProp>
+          <stringProp name="not-a-node">shared</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <TransactionController testname="shared" enabled="false"/>
+        <hashTree/>
+        <TransactionController testname="same-txn"/>
+        <hashTree/>
+        <TransactionController testname="same-txn"/>
+        <hashTree/>
+        <GenericController testname="Nested"/>
+        <hashTree>
+          <DebugSampler testname="shared" enabled="false"/>
+          <hashTree/>
+          <HTTPSamplerProxy testname="A &amp; B"/>
+          <hashTree/>
+        </hashTree>
+        <JDBCSampler testname="A &#38; B"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="suppressed-first">
+          <stringProp name="TestPlan.comments">nolint:unique-result-names</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy testname="suppressed-first"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="suppressed-last"/>
+        <hashTree/>
+        <GenericController testname="Suppressed subtree">
+          <stringProp name="TestPlan.comments">nolint:unique-result-names</stringProp>
+        </GenericController>
+        <hashTree>
+          <HTTPSamplerProxy testname="suppressed-last"/>
+          <hashTree/>
+          <HTTPSamplerProxy testname="fully-suppressed"/>
+          <hashTree/>
+          <HTTPSamplerProxy testname="fully-suppressed"/>
+          <hashTree/>
+          <com.example.SuppressedPlugin testname="ignored"/>
+          <hashTree/>
+        </hashTree>
+        <TestAction testname="not a duplicate"/>
+        <hashTree/>
+        <GenericController testname="not a duplicate"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="not a duplicate"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Shared"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="${dynamic}"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname=""/>
+        <hashTree/>
+        <HTTPSamplerProxy/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="unknown &unknown;"/>
+        <hashTree/>
+        <com.example.CustomSampler testname="plugin"/>
+        <hashTree/>
+        <Other testclass="&unknown;" testname="unknown type"/>
+        <hashTree/>
+        <ModuleController testname="Module"/>
+        <hashTree/>
+        <IncludeController testname="Include"/>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

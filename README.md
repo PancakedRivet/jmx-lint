@@ -19,6 +19,7 @@ cargo build --release
 ./target/release/jmx-lint --http-client path/to/test-plan.jmx
 ./target/release/jmx-lint --transaction-controller-names path/to/test-plan.jmx
 ./target/release/jmx-lint --transaction-child-names path/to/test-plan.jmx
+./target/release/jmx-lint --unique-result-names path/to/test-plan.jmx
 ./target/release/jmx-lint --module-controller-links --unused-variables --concurrency 2 path/to/test-plan.jmx
 ./target/release/jmx-lint --help
 ```
@@ -163,3 +164,17 @@ unrecognized element types are reported as uncheckable.
 Flow Control Actions do not produce results and are excluded. Module and Include
 Controller targets are not expanded and are reported as uncheckable when they
 occur within a transaction.
+
+### Unique result names
+
+Enable with `--unique-result-names`. Within each file, saved labels of samplers
+and transaction controllers must be unique, including in disabled parts of the
+plan. The comparison is case-sensitive and reports each duplicate's locations.
+Flow Control Actions and other elements that do not produce results are excluded.
+Suppressed elements still contribute to detecting duplicates on unsuppressed
+elements.
+
+Missing, dynamic or undecodable labels and unrecognized element types are
+reported as uncheckable. Module and Include Controller targets are not expanded
+and are reported as uncheckable. The lint checks saved labels; it cannot resolve
+runtime changes or result labels generated dynamically by scripts or plugins.

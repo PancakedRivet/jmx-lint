@@ -3,147 +3,7 @@ use std::io;
 use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
 
-const SAMPLERS: &[&str] = &[
-    "AccessLogSampler",
-    "AjpSampler",
-    "BeanShellSampler",
-    "BoltSampler",
-    "BSFSampler",
-    "DebugSampler",
-    "FTPSampler",
-    "HTTPSampler",
-    "HTTPSampler2",
-    "HTTPSamplerProxy",
-    "JavaSampler",
-    "JDBCSampler",
-    "JMSSampler",
-    "JSR223Sampler",
-    "JUnitSampler",
-    "LDAPExtSampler",
-    "LDAPSampler",
-    "MailReaderSampler",
-    "MongoScriptSampler",
-    "PublisherSampler",
-    "SmtpSampler",
-    "SubscriberSampler",
-    "SystemSampler",
-    "TCPSampler",
-];
-
-const NON_RESULTS: &[&str] = &[
-    "AnchorModifier",
-    "Arguments",
-    "AssertionVisualizer",
-    "AuthManager",
-    "BackendListener",
-    "BeanShellAssertion",
-    "BeanShellListener",
-    "BeanShellPostProcessor",
-    "BeanShellPreProcessor",
-    "BeanShellTimer",
-    "BoltConnectionElement",
-    "BoundaryExtractor",
-    "BSFAssertion",
-    "BSFListener",
-    "BSFPostProcessor",
-    "BSFPreProcessor",
-    "BSFTimer",
-    "CacheManager",
-    "CompareAssertion",
-    "ComparisonVisualizer",
-    "ConfigTestElement",
-    "ConstantThroughputTimer",
-    "ConstantTimer",
-    "CookieManager",
-    "CounterConfig",
-    "CriticalSectionController",
-    "CSVDataSet",
-    "DebugPostProcessor",
-    "DataSourceElement",
-    "DNSCacheManager",
-    "DurationAssertion",
-    "ForeachController",
-    "GaussianRandomTimer",
-    "GenericController",
-    "GraphAccumVisualizer",
-    "GraphVisualizer",
-    "HeaderManager",
-    "HTMLAssertion",
-    "HtmlExtractor",
-    "HttpMirrorControl",
-    "IfController",
-    "InterleaveControl",
-    "JavaConfig",
-    "JDBCDataSource",
-    "JDBCPostProcessor",
-    "JDBCPreProcessor",
-    "JMESPathAssertion",
-    "JMESPathExtractor",
-    "JSONPathAssertion",
-    "JSONPostProcessor",
-    "JSR223Assertion",
-    "JSR223Listener",
-    "JSR223PostProcessor",
-    "JSR223PreProcessor",
-    "JSR223Timer",
-    "KeystoreConfig",
-    "LoginConfig",
-    "LoopController",
-    "MailerResultCollector",
-    "MailerVisualizer",
-    "MD5HexAssertion",
-    "MongoSourceElement",
-    "OnceOnlyController",
-    "OpenModelThreadGroupController",
-    "PoissonRandomTimer",
-    "PreciseThroughputTimer",
-    "ProxyControl",
-    "RandomController",
-    "RandomOrderController",
-    "RandomVariableConfig",
-    "RecordingController",
-    "RecordController",
-    "RegexExtractor",
-    "RegExUserParameters",
-    "ResponseAssertion",
-    "ResultAction",
-    "ResultCollector",
-    "ResultSaver",
-    "RunTime",
-    "SampleTimeout",
-    "SimpleDataWriter",
-    "SizeAssertion",
-    "SMIMEAssertion",
-    "SMIMEAssertionTestElement",
-    "StatGraphVisualizer",
-    "StatVisualizer",
-    "RespTimeGraphVisualizer",
-    "SubstitutionElement",
-    "Summariser",
-    "SummaryReport",
-    "SwitchController",
-    "SyncTimer",
-    "TableVisualizer",
-    "TestAction",
-    "TestFragmentController",
-    "TestPlan",
-    "ThreadGroup",
-    "SetupThreadGroup",
-    "PostThreadGroup",
-    "OpenModelThreadGroup",
-    "ThroughputController",
-    "UniformRandomTimer",
-    "URLRewritingModifier",
-    "UserParameters",
-    "ViewResultsFullVisualizer",
-    "WhileController",
-    "XMLAssertion",
-    "XMLSchemaAssertion",
-    "XPathAssertion",
-    "XPath2Assertion",
-    "XPathExtractor",
-    "XPath2Extractor",
-];
+use crate::jmeter_elements::{Kind, classify};
 
 #[derive(Clone)]
 struct Transaction {
@@ -166,14 +26,6 @@ enum Frame {
     Other,
 }
 
-enum Kind {
-    Transaction,
-    Sampler,
-    Other,
-    External,
-    Unknown,
-}
-
 #[derive(Default)]
 pub struct Collector {
     version: XmlVersion,
@@ -183,24 +35,6 @@ pub struct Collector {
 
 fn invalid(error: impl std::fmt::Display) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
-}
-
-fn classify(class: &str) -> Kind {
-    if class.contains('.') && !class.starts_with("org.apache.jmeter.") {
-        return Kind::Unknown;
-    }
-    let short = class.rsplit('.').next().unwrap_or(class);
-    if short == "TransactionController" {
-        Kind::Transaction
-    } else if SAMPLERS.contains(&short) {
-        Kind::Sampler
-    } else if matches!(short, "ModuleController" | "IncludeController") {
-        Kind::External
-    } else if NON_RESULTS.contains(&short) {
-        Kind::Other
-    } else {
-        Kind::Unknown
-    }
 }
 
 fn child_segment<'a>(stem: &str, name: &'a str) -> Option<&'a str> {
