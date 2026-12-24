@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde::Deserialize;
 
-use crate::{Args, jmeter_version};
+use crate::{Args, lints::jmeter_version};
 
 #[derive(Default, Deserialize)]
 #[serde(default, deny_unknown_fields)]

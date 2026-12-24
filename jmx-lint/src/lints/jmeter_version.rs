@@ -162,7 +162,7 @@ fn matches_version(expected: &str, actual: &str) -> bool {
 mod tests {
     use std::io::Cursor;
 
-    use crate::{Lints, Suppressions, parse_xml};
+    use super::super::{Lints, engine::parse_xml, suppressions::Suppressions};
 
     fn check(xml: &str) -> Vec<String> {
         parse_xml(

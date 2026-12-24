@@ -4,7 +4,7 @@ use std::io;
 use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
 
-use crate::jmeter_elements::{Kind, classify};
+use super::jmeter_elements::{Kind, classify};
 
 enum Context {
     Root,

@@ -344,11 +344,11 @@ mod tests {
           <hashTree/>
         </hashTree></hashTree></jmeterTestPlan>"#;
         let suppressions = Suppressions::read(xml.as_bytes()).expect("read suppressions");
-        let diagnostics = crate::parse_xml(
+        let diagnostics = crate::lints::engine::parse_xml(
             xml.as_bytes(),
-            crate::Lints {
+            crate::lints::Lints {
                 module_controller_links: true,
-                ..crate::Lints::default()
+                ..crate::lints::Lints::default()
             },
             &suppressions,
         )

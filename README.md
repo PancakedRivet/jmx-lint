@@ -221,3 +221,11 @@ Missing, dynamic or undecodable labels and unrecognized element types are
 reported as uncheckable. Module and Include Controller targets are not expanded
 and are reported as uncheckable. The lint checks saved labels; it cannot resolve
 runtime changes or result labels generated dynamically by scripts or plugins.
+
+## Source layout
+
+- [`jmx-lint/src/lints/`](jmx-lint/src/lints/): lint rules, execution and suppressions.
+- [`jmx-lint/src/config/`](jmx-lint/src/config/): configuration parsing and application.
+- [`jmx-lint/src/main.rs`](jmx-lint/src/main.rs): CLI entry point.
+- [`jmx-lint/src/paths.rs`](jmx-lint/src/paths.rs): input discovery.
+- [`jmx-lint/tests/`](jmx-lint/tests/): CLI tests and fixtures.

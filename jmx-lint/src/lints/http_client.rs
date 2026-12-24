@@ -3,7 +3,7 @@ use std::io;
 use quick_xml::XmlVersion;
 use quick_xml::events::{BytesStart, Event};
 
-use crate::suppressions::Suppressions;
+use super::suppressions::Suppressions;
 
 #[derive(Default)]
 enum Implementation {
