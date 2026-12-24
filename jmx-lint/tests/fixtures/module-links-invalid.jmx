@@ -1,0 +1,41 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ThreadGroup testname="Group" enabled="false"/>
+      <hashTree>
+        <ModuleController testname="Renamed target">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">root</stringProp>
+            <stringProp name="1">Plan</stringProp>
+            <stringProp name="2">Group</stringProp>
+            <stringProp name="3">Old name</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree/>
+        <ModuleController testname="No target"/>
+        <hashTree/>
+        <ModuleController testname="Points to sampler">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">root</stringProp>
+            <stringProp name="1">Plan</stringProp>
+            <stringProp name="2">Group</stringProp>
+            <stringProp name="3">Request</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree/>
+        <ModuleController testname="Points to module">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">root</stringProp>
+            <stringProp name="1">Plan</stringProp>
+            <stringProp name="2">Group</stringProp>
+            <stringProp name="3">No target</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Request"/>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

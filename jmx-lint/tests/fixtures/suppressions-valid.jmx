@@ -1,0 +1,25 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ModuleController testname="Ignored module">
+        <stringProp name="TestPlan.comments">nolint:module-controller-links</stringProp>
+      </ModuleController>
+      <hashTree/>
+      <JSR223Sampler testname="Ignored script">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+        <stringProp name="script"><![CDATA[
+          props.set(key, 'value')
+          vars.put(key, 'value')
+        ]]></stringProp>
+        <stringProp name="TestPlan.comments">nolint:javascript-engine, unused-properties,unused-variables</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <HTTPSamplerProxy testname="Ignored HTTP">
+        <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        <stringProp name="TestPlan.comments">nolint:http-client</stringProp>
+      </HTTPSamplerProxy>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

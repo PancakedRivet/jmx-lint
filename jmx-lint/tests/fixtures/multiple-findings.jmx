@@ -1,0 +1,33 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <hashTree/>
+      <ModuleController testname="Ambiguous module">
+        <collectionProp name="ModuleController.node_path">
+          <stringProp name="0">root</stringProp>
+          <stringProp name="1">Plan</stringProp>
+          <stringProp name="2">Target</stringProp>
+        </collectionProp>
+        <collectionProp name="ModuleController.node_path">
+          <stringProp name="0">root</stringProp>
+          <stringProp name="1">Plan</stringProp>
+          <stringProp name="2">Other</stringProp>
+        </collectionProp>
+      </ModuleController>
+      <hashTree/>
+      <hashTree/>
+      <ModuleController testname="Missing module"/>
+      <hashTree/>
+      <JSR223Sampler testname="Later script">
+        <stringProp name="script"><![CDATA[
+          props.set('unusedProperty', 'value')
+          vars.put('unusedVariable', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <GenericController testname="Target"/>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

@@ -1,0 +1,33 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <JSR223Sampler testname="Conditional">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+        <stringProp name="script"><![CDATA[
+          vars.put('conditional', 'value')
+          props.set('conditionalProp', 'value')
+          def key = 'conditional'
+          def propKey = 'conditionalProp'
+          if (flag) { key = 'other'; propKey = 'otherProp' }
+          vars.get(key)
+          props.get(propKey)
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Other script">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+        <stringProp name="script"><![CDATA[
+          vars.get(key)
+          props.get(propKey)
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Other language">
+        <stringProp name="script">String name = 'conditional'; vars.get(name)</stringProp>
+        <stringProp name="scriptLanguage">javascript</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

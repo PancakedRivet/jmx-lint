@@ -1,0 +1,32 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <JSR223Sampler testname="Write">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+        <stringProp name="script"><![CDATA[
+          vars.put('myVar', 'value')
+          props.set('myProp', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Read and write through locals">
+        <stringProp name="script"><![CDATA[
+          def foo = "myVar"
+          def alias = foo
+          def varVal = vars.get(alias)
+          String propKey = 'myProp'
+          props.getProperty(propKey)
+          def objectKey = 'myObject'
+          vars.putObject(objectKey, new Object())
+          vars.getObject(objectKey)
+          def otherKey = 'otherProperty'
+          props.setProperty(otherKey, 'value')
+          props[otherKey]
+        ]]></stringProp>
+        <stringProp name="scriptLanguage">groovy</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

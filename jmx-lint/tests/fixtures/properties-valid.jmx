@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <JSR223Sampler testname="Set properties">
+        <stringProp name="script"><![CDATA[
+          props.set('alpha', '1')
+          props.setProperty("foo&bar", "2")
+          props.set('short.function', '3')
+          props.set('long.function', '4')
+          // props.set('commented', '5')
+          def example = "props.set('quoted', '6')"
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Read properties">
+        <stringProp name="script">
+          props.getProperty(&quot;alpha&quot;)
+          props.get(&quot;foo&amp;bar&quot;)
+        </stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <TestAction testname="Functions">
+        <stringProp name="value">${__P(short.function,default)} ${__property(long.function,,)}</stringProp>
+      </TestAction>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

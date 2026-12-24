@@ -1,0 +1,39 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY unresolved "value">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ModuleController testname="Undecodable module">
+        <collectionProp name="ModuleController.node_path">
+          <stringProp name="0">root</stringProp>
+          <stringProp name="1">Plan</stringProp>
+          <stringProp name="2">Before&unresolved;After</stringProp>
+        </collectionProp>
+      </ModuleController>
+      <hashTree/>
+      <ModuleController testname="Undecodable path attribute">
+        <collectionProp name="ModuleController.node_path">
+          <stringProp name="&unresolved;">root</stringProp>
+        </collectionProp>
+      </ModuleController>
+      <hashTree/>
+      <CSVDataSet testname="Undecodable CSV field">
+        <stringProp name="&unresolved;">name</stringProp>
+      </CSVDataSet>
+      <hashTree/>
+      <JSR223Sampler testname="Undecodable script">
+        <stringProp name="script">props.set('partialProperty', 'value'); vars.put('partialVariable', 'value'); &unresolved;</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <ModuleController testname="Later module"/>
+      <hashTree/>
+      <JSR223Sampler testname="Later script">
+        <stringProp name="script"><![CDATA[
+          props.set('laterProperty', 'value')
+          vars.put('laterVariable', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

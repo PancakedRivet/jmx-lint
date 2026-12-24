@@ -1,0 +1,23 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <TransactionController testname="foo.bar.txn"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="foo.bar.request"/>
+        <hashTree/>
+        <org.apache.jmeter.protocol.jdbc.sampler.JDBCSampler testname="foo.bar.jdbc"/>
+        <hashTree/>
+        <BoltConnectionElement testname="Connection configuration"/>
+        <hashTree/>
+        <TestAction testname="Pause"/>
+        <hashTree/>
+        <TransactionController testname="foo.bar.child.txn"/>
+        <hashTree>
+          <JSR223Sampler testname="foo.bar.child.call" enabled="false"/>
+          <hashTree/>
+        </hashTree>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

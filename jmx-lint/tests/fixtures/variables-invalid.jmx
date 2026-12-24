@@ -1,0 +1,47 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="unusedConfigured" elementType="Argument">
+            <stringProp name="Argument.name">unusedConfigured</stringProp>
+            <stringProp name="Argument.value">value</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <ModuleController testname="Broken module"/>
+      <hashTree/>
+      <CSVDataSet testname="CSV">
+        <stringProp name="variableNames">unusedCsv</stringProp>
+      </CSVDataSet>
+      <hashTree/>
+      <CSVDataSet testname="CSV header">
+        <stringProp name="variableNames"/>
+      </CSVDataSet>
+      <hashTree/>
+      <JSONPostProcessor testname="JSON">
+        <stringProp name="JSONPostProcessor.referenceNames">unusedJson</stringProp>
+      </JSONPostProcessor>
+      <hashTree/>
+      <RegexExtractor testname="Regex">
+        <stringProp name="RegexExtractor.refname">unusedRegex</stringProp>
+      </RegexExtractor>
+      <hashTree/>
+      <JSR223Sampler testname="Script">
+        <stringProp name="script"><![CDATA[
+          vars.put('var-only', 'value')
+          props.get('var-only')
+          props.set('property-only', 'value')
+          vars.get('property-only')
+          vars.put(dynamicName, 'value')
+          vars.get(dynamicName)
+          // vars.get('var-only')
+        ]]></stringProp>
+        <stringProp name="value">${unusedRegex_unrelated}</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

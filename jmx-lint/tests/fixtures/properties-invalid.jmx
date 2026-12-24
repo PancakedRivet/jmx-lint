@@ -1,0 +1,22 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ModuleController testname="Broken module"/>
+      <hashTree/>
+      <JSR223Sampler testname="Broken properties">
+        <stringProp name="script"><![CDATA[
+          props.set("unread", "1")
+          props.setProperty('unread', '2')
+          props.set("used", "3")
+          props.get("used")
+          props.set(variableName, "4")
+          props.getProperty(variableName)
+          // props.get("unread")
+          def example = 'props.get("unread")'
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

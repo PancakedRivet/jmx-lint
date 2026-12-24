@@ -1,0 +1,45 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY language "javascript">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <JSR223Sampler testname="JavaScript sampler">
+        <stringProp name="scriptLanguage">java&#x53;cript</stringProp>
+        <stringProp name="script">props.set('unusedProperty', 'value')</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223PreProcessor testname="JS preprocessor">
+        <stringProp name="scriptLanguage"><![CDATA[ JS ]]></stringProp>
+      </JSR223PreProcessor>
+      <hashTree/>
+      <JSR223PostProcessor testname="Disabled postprocessor" enabled="false">
+        <stringProp name="scriptLanguage">Graal.js</stringProp>
+      </JSR223PostProcessor>
+      <hashTree/>
+      <JSR223Sampler testname="Dynamic language">
+        <stringProp name="scriptLanguage">${engine}</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Undecodable language">
+        <stringProp name="scriptLanguage">&language;</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Undecodable field">
+        <stringProp name="&language;">groovy</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Groovy sampler">
+        <stringProp name="scriptLanguage">groovy</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Listener testname="Ignored listener">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+      </JSR223Listener>
+      <hashTree/>
+      <Other testclass="org.apache.jmeter.protocol.java.control.JSR223PostProcessor" testname="Later postprocessor">
+        <stringProp name="scriptLanguage">ECMAScript</stringProp>
+      </Other>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

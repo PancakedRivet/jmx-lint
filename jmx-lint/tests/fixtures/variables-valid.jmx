@@ -1,0 +1,105 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan">
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="planName" elementType="Argument">
+            <stringProp name="Argument.name">planName</stringProp>
+            <stringProp name="Argument.value">value</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+    </TestPlan>
+    <hashTree>
+      <Arguments testname="User variables">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="configured" elementType="Argument">
+            <stringProp name="Argument.name">configured</stringProp>
+            <stringProp name="Argument.value">value</stringProp>
+          </elementProp>
+        </collectionProp>
+      </Arguments>
+      <hashTree/>
+      <CSVDataSet testname="CSV">
+        <stringProp name="variableNames"> csvOne, csvTwo </stringProp>
+      </CSVDataSet>
+      <hashTree/>
+      <RegexExtractor testname="Regex">
+        <stringProp name="RegexExtractor.refname">match</stringProp>
+      </RegexExtractor>
+      <hashTree/>
+      <JSONPostProcessor testname="JSON">
+        <stringProp name="JSONPostProcessor.referenceNames">jsonOne; jsonTwo</stringProp>
+      </JSONPostProcessor>
+      <hashTree/>
+      <BoundaryExtractor testname="Boundary">
+        <stringProp name="BoundaryExtractor.refname">boundary</stringProp>
+      </BoundaryExtractor>
+      <hashTree/>
+      <HtmlExtractor testname="CSS">
+        <stringProp name="HtmlExtractor.refname">css</stringProp>
+      </HtmlExtractor>
+      <hashTree/>
+      <XPathExtractor testname="XPath">
+        <stringProp name="XPathExtractor.refname">xpath</stringProp>
+      </XPathExtractor>
+      <hashTree/>
+      <XPath2Extractor testname="XPath2">
+        <stringProp name="XPathExtractor2.refname">xpath2</stringProp>
+      </XPath2Extractor>
+      <hashTree/>
+      <JMESPathExtractor testname="JMESPath">
+        <stringProp name="JMESExtractor.referenceName">jmes</stringProp>
+      </JMESPathExtractor>
+      <hashTree/>
+      <RegexExtractor testname="Foreach extractor">
+        <stringProp name="RegexExtractor.refname">foreachExtracted</stringProp>
+      </RegexExtractor>
+      <hashTree/>
+      <ForeachController testname="Loop">
+        <stringProp name="ForeachController.inputVal">foreachExtracted</stringProp>
+      </ForeachController>
+      <hashTree/>
+      <ForeachController testname="Loop for script variables">
+        <stringProp name="ForeachController.inputVal">loop</stringProp>
+        <boolProp name="ForeachController.useSeparator">true</boolProp>
+      </ForeachController>
+      <hashTree/>
+      <ForeachController testname="Loop without separator">
+        <stringProp name="ForeachController.inputVal">noSeparator</stringProp>
+        <boolProp name="ForeachController.useSeparator">false</boolProp>
+      </ForeachController>
+      <hashTree/>
+      <JSONPostProcessor testname="Input variable scope">
+        <stringProp name="Sample.scope">variable</stringProp>
+        <stringProp name="Scope.variable">scopedVar</stringProp>
+        <stringProp name="JSONPostProcessor.referenceNames">scopedResult</stringProp>
+      </JSONPostProcessor>
+      <hashTree/>
+      <HTTPSamplerProxy testname="HTTP arguments are not variables">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+          <collectionProp name="Arguments.arguments">
+            <elementProp name="requestArgument" elementType="Argument">
+              <stringProp name="Argument.name">requestArgument</stringProp>
+            </elementProp>
+          </collectionProp>
+        </elementProp>
+      </HTTPSamplerProxy>
+      <hashTree/>
+      <JSR223Sampler testname="Script">
+        <stringProp name="script"><![CDATA[
+          vars.put('scriptName', 'value')
+          vars.putObject("objectName", new Object())
+          vars.put('loop_1', 'value')
+          vars.put('noSeparator1', 'value')
+          vars.put('scopedVar', 'value')
+          vars.get('scriptName')
+          vars.getObject("objectName")
+          // vars.put('commented', 'value')
+        ]]></stringProp>
+        <stringProp name="value">${planName} ${configured} ${csvOne} ${csvTwo} ${match_g1} ${jsonOne_matchNr} ${jsonTwo_1} ${boundary} ${css} ${xpath} ${xpath2} ${__V(jmes)} ${scopedResult} ${__P(external.property,)}</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

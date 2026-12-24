@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan &amp; Test"/>
+    <hashTree>
+      <ThreadGroup testname="Group" enabled="false"/>
+      <hashTree>
+        <ModuleController testname="Forward link" testclass="ModuleController">
+          <collectionProp name="ModuleController.node_path">
+            <stringProp name="0">Synthetic root</stringProp>
+            <stringProp name="1">Plan &amp; Test</stringProp>
+            <stringProp name="2">Group</stringProp>
+            <stringProp name="3"><![CDATA[Target &]]> &#79;ne</stringProp>
+          </collectionProp>
+        </ModuleController>
+        <hashTree/>
+        <GenericController testname="Target &amp; One" enabled="false"/>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

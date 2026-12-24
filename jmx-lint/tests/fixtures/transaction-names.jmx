@@ -1,0 +1,57 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY unknown "value">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <TransactionController testname="Valid.txn"/>
+      <hashTree/>
+      <TransactionController testname="Encoded&#46;txn"/>
+      <hashTree/>
+      <TransactionController testname=".txn"/>
+      <hashTree/>
+      <TransactionController testname="${label}.txn"/>
+      <hashTree/>
+      <TransactionController testname="Missing suffix"/>
+      <hashTree/>
+      <TransactionController testname="Wrong.TXN"/>
+      <hashTree/>
+      <TransactionController testname="${label}"/>
+      <hashTree/>
+      <TransactionController testname="Trailing.txn "/>
+      <hashTree/>
+      <TransactionController testname=""/>
+      <hashTree/>
+      <TransactionController/>
+      <hashTree/>
+      <TransactionController testname="Disabled controller" enabled="false"/>
+      <hashTree/>
+      <TransactionController testname="Unknown &unknown;"/>
+      <hashTree/>
+      <Other testclass="org.apache.jmeter.control.TransactionController" testname="Full class"/>
+      <hashTree/>
+      <Other testclass="&unknown;" testname="Unknown class"/>
+      <hashTree/>
+      <GenericController testname="Not a transaction">
+        <stringProp testclass="TransactionController" testname="Not a node" name="example">example</stringProp>
+      </GenericController>
+      <hashTree/>
+      <TransactionController testname="Directly suppressed">
+        <stringProp name="TestPlan.comments">nolint:transaction-controller-names</stringProp>
+      </TransactionController>
+      <hashTree/>
+      <GenericController testname="Suppressed parent">
+        <stringProp name="TestPlan.comments">nolint:transaction-controller-names</stringProp>
+      </GenericController>
+      <hashTree>
+        <TransactionController testname="Suppressed descendant"/>
+        <hashTree/>
+      </hashTree>
+      <TransactionController testname="Later failure"/>
+      <hashTree/>
+      <JSR223Sampler testname="Other lint">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

@@ -1,0 +1,98 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY unknown "value">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <TransactionController testname="foo.bar.txn"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="foo.bar.request"/>
+        <hashTree/>
+        <TestAction testname="Flow action is ignored"/>
+        <hashTree/>
+        <JSR223Sampler testname="foo.bar.too.many"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="wrong.prefix"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="foo.bar."/>
+        <hashTree/>
+        <HTTPSamplerProxy/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="foo.bar.${dynamic}"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="foo.bar.&unknown;"/>
+        <hashTree/>
+        <PublisherSampler testname="foo.bar.publish"/>
+        <hashTree/>
+        <DebugSampler testname="foo.bar.debug"/>
+        <hashTree/>
+        <GenericController testname="Ordinary control flow"/>
+        <hashTree>
+          <HTTPSamplerProxy testname="foo.bar.inside"/>
+          <hashTree/>
+        </hashTree>
+        <TransactionController testname="foo.bar.nested.txn"/>
+        <hashTree>
+          <HTTPSamplerProxy testname="foo.bar.nested.request"/>
+          <hashTree/>
+          <HTTPSamplerProxy testname="foo.bar.wrong"/>
+          <hashTree/>
+        </hashTree>
+        <TransactionController testname="foo.bar.too.deep.txn"/>
+        <hashTree>
+          <HTTPSamplerProxy testname="foo.bar.too.deep.valid"/>
+          <hashTree/>
+        </hashTree>
+        <com.example.CustomNode testname="Plugin"/>
+        <hashTree/>
+        <com.example.CustomSampler testname="foo.bar.plugin"/>
+        <hashTree/>
+        <ModuleController testname="Referenced module"/>
+        <hashTree/>
+        <IncludeController testname="External plan"/>
+        <hashTree/>
+        <Other testclass="&unknown;" testname="Unknown type"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Suppressed sampler">
+          <stringProp name="TestPlan.comments">nolint:transaction-child-names</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <GenericController testname="Suppressed subtree">
+          <stringProp name="TestPlan.comments">nolint:transaction-child-names</stringProp>
+        </GenericController>
+        <hashTree>
+          <HTTPSamplerProxy testname="Suppressed descendant"/>
+          <hashTree/>
+          <com.example.Unknown testname="Suppressed plugin"/>
+          <hashTree/>
+        </hashTree>
+        <HTTPSamplerProxy testname="Later failure" enabled="false"/>
+        <hashTree/>
+      </hashTree>
+      <TransactionController testname="other.txn"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="other.valid"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="foo.bar.outside"/>
+        <hashTree/>
+      </hashTree>
+      <TransactionController testname="missing suffix"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="uncheckable child"/>
+        <hashTree/>
+        <TransactionController testname="fresh.txn"/>
+        <hashTree>
+          <HTTPSamplerProxy testname="fresh.valid"/>
+          <hashTree/>
+        </hashTree>
+        <TransactionController testname="${dynamic}.txn"/>
+        <hashTree/>
+      </hashTree>
+      <HTTPSamplerProxy testname="outside any transaction"/>
+      <hashTree/>
+      <JSR223Sampler testname="Other lint">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

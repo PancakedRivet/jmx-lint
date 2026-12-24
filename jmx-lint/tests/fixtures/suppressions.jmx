@@ -1,0 +1,78 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ModuleController testname="Suppressed module">
+        <collectionProp name="ModuleController.node_path">
+          <stringProp name="0">root</stringProp>
+          <stringProp name="1">Missing</stringProp>
+        </collectionProp>
+        <stringProp name="TestPlan.comments">nolint:module-controller-links</stringProp>
+      </ModuleController>
+      <hashTree/>
+      <ModuleController testname="Reported module"/>
+      <hashTree/>
+      <JSR223Sampler testname="Suppressed script">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+        <stringProp name="script"><![CDATA[
+          props.set('suppressedProperty', 'value')
+          vars.put('suppressedVariable', 'value')
+          props.set('sharedProperty', 'value')
+          vars.put('sharedVariable', 'value')
+          props.get('usedBySuppressed')
+          vars.get('usedBySuppressed')
+        ]]></stringProp>
+        <stringProp name="TestPlan.comments"><![CDATA[
+          Intentional exception: nolint:unused-properties, unused-variables
+          nolint:javascript-engine
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Reported script">
+        <stringProp name="script"><![CDATA[
+          props.set('sharedProperty', 'value')
+          vars.put('sharedVariable', 'value')
+          props.set('usedBySuppressed', 'value')
+          vars.put('usedBySuppressed', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <JSR223Sampler testname="Selective script">
+        <stringProp name="TestPlan.comments">nolint:unused&#x2d;properties</stringProp>
+        <stringProp name="scriptLanguage">javascript</stringProp>
+        <stringProp name="script"><![CDATA[
+          props.set('selectiveProperty', 'value')
+          vars.put('selectiveVariable', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <HTTPSamplerProxy testname="Suppressed HTTP">
+        <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        <stringProp name="TestPlan.comments">nolint:http-client</stringProp>
+      </HTTPSamplerProxy>
+      <hashTree/>
+      <HTTPSamplerProxy testname="Inherited Java"/>
+      <hashTree/>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testname="Suppressed default">
+        <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        <stringProp name="TestPlan.comments">nolint:http-client</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+      <GenericController testname="Suppressed parent">
+        <stringProp name="TestPlan.comments">nolint:javascript-engine</stringProp>
+      </GenericController>
+      <hashTree>
+        <JSR223Sampler testname="Unsuppressed child">
+          <stringProp name="scriptLanguage">javascript</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+      </hashTree>
+      <JSR223Sampler testname="Invalid directive">
+        <stringProp name="TestPlan.comments">nolint:unknown-lint
+nolint:
+nonolint:not-a-directive</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

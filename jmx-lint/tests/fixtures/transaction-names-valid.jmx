@@ -1,0 +1,12 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <TransactionController testname="First.txn"/>
+      <hashTree>
+        <TransactionController testname="Second.txn" enabled="false"/>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

@@ -1,0 +1,87 @@
+<!DOCTYPE jmeterTestPlan [<!ENTITY client "Java">]>
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <ThreadGroup testname="Java defaults group"/>
+      <hashTree>
+        <HTTPSamplerProxy testname="Inherited Java"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Explicit HTTP">
+          <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <GenericController testname="Nested controller"/>
+        <hashTree>
+          <HTTPSamplerProxy testname="Inherited HTTP"/>
+          <hashTree/>
+          <HTTPSamplerProxy testname="Explicit Java" enabled="false">
+            <stringProp name="HTTPSampler.implementation">Ja&#118;a</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <HTTPSamplerProxy testname="Sampler default override"/>
+          <hashTree>
+            <ConfigTestElement guiclass="HttpDefaultsGui" testname="Sampler Java default">
+              <stringProp name="HTTPSampler.implementation">Java</stringProp>
+            </ConfigTestElement>
+            <hashTree/>
+          </hashTree>
+          <ConfigTestElement guiclass="HttpDefaultsGui" testname="Nested HTTP default">
+            <stringProp name="HTTPSampler.implementation"><![CDATA[HttpClient4]]></stringProp>
+          </ConfigTestElement>
+          <hashTree/>
+        </hashTree>
+        <ConfigTestElement guiclass="HttpDefaultsGui" testname="Group Java default">
+          <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        </ConfigTestElement>
+        <hashTree/>
+        <ConfigTestElement guiclass="HttpDefaultsGui" testname="Later HTTP default">
+          <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+        </ConfigTestElement>
+        <hashTree/>
+      </hashTree>
+      <ThreadGroup testname="Other group"/>
+      <hashTree>
+        <ConfigTestElement guiclass="HttpDefaultsGui" testname="Disabled default" enabled="false">
+          <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        </ConfigTestElement>
+        <hashTree/>
+        <HTTPSamplerProxy testname="External default"/>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Dynamic">
+          <stringProp name="HTTPSampler.implementation">${client}</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Undecodable value">
+          <stringProp name="HTTPSampler.implementation">&client;</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Undecodable field">
+          <stringProp name="&client;">HttpClient4</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Legacy HTTP alias">
+          <stringProp name="HTTPSampler.implementation">HttpClient3.1</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Legacy Java alias">
+          <stringProp name="HTTPSampler.implementation">HTTPSampler</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+        <JSR223Sampler testname="Other lint">
+          <stringProp name="scriptLanguage">javascript</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+      </hashTree>
+      <ThreadGroup testname="Uncertain group"/>
+      <hashTree>
+        <ConfigTestElement guiclass="HttpDefaultsGui" testname="Unknown enabled" enabled="${enabled}">
+          <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        </ConfigTestElement>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Uncertain default"/>
+        <hashTree/>
+      </hashTree>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

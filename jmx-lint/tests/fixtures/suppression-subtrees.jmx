@@ -1,0 +1,53 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <GenericController testname="Suppressed controller">
+        <stringProp name="TestPlan.comments">nolint:javascript-engine,unused-properties,module-controller-links</stringProp>
+      </GenericController>
+      <hashTree>
+        <JSR223Sampler testname="First child">
+          <stringProp name="scriptLanguage">javascript</stringProp>
+          <stringProp name="script"><![CDATA[
+            props.set('ignoredProperty', 'value')
+            vars.put('ignoredVariable', 'value')
+            props.get('usedOutside')
+          ]]></stringProp>
+          <stringProp name="TestPlan.comments">nolint:unused-variables,http-client,javascript-engine</stringProp>
+        </JSR223Sampler>
+        <hashTree>
+          <HTTPSamplerProxy testname="Nested HTTP">
+            <stringProp name="HTTPSampler.implementation">Java</stringProp>
+          </HTTPSamplerProxy>
+          <hashTree/>
+          <JSR223Sampler testname="Nested script">
+            <stringProp name="scriptLanguage">javascript</stringProp>
+            <stringProp name="script">vars.put('nestedVariable', 'value')</stringProp>
+          </JSR223Sampler>
+          <hashTree/>
+          <ModuleController testname="Nested module"/>
+          <hashTree/>
+        </hashTree>
+        <JSR223Sampler testname="Second child">
+          <stringProp name="scriptLanguage">javascript</stringProp>
+          <stringProp name="script">vars.put('reportedVariable', 'value')</stringProp>
+        </JSR223Sampler>
+        <hashTree/>
+        <HTTPSamplerProxy testname="Reported child HTTP">
+          <stringProp name="HTTPSampler.implementation">Java</stringProp>
+        </HTTPSamplerProxy>
+        <hashTree/>
+      </hashTree>
+      <JSR223Sampler testname="Outside sibling">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+        <stringProp name="script"><![CDATA[
+          props.set('usedOutside', 'value')
+          props.set('reportedProperty', 'value')
+        ]]></stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+      <ModuleController testname="Outside module"/>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

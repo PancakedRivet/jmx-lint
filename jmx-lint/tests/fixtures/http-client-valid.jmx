@@ -1,0 +1,17 @@
+<jmeterTestPlan>
+  <hashTree>
+    <TestPlan testname="Plan"/>
+    <hashTree>
+      <HTTPSamplerProxy testname="Explicit HTTP">
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+      </HTTPSamplerProxy>
+      <hashTree/>
+      <HTTPSamplerProxy testname="Defaulted HTTP"/>
+      <hashTree/>
+      <ConfigTestElement guiclass="HttpDefaultsGui" testname="HTTP default">
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+      </ConfigTestElement>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>
