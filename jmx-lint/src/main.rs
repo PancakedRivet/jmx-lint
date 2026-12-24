@@ -25,10 +25,6 @@ struct Args {
     #[arg(long, value_name = "PATH")]
     config: Option<PathBuf>,
 
-    /// Do not read a configuration file
-    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true", default_value_t = false, action = clap::ArgAction::Set)]
-    no_config: bool,
-
     /// Maximum number of lints to run concurrently (default: all selected lints)
     #[arg(long, value_name = "N")]
     concurrency: Option<NonZeroUsize>,
@@ -36,10 +32,6 @@ struct Args {
 
 fn main() -> ExitCode {
     let mut args = Args::parse();
-    if args.no_config && args.config.is_some() {
-        eprintln!("jmx-lint: --config cannot be combined with --no-config=true");
-        return ExitCode::from(2);
-    }
     if let Some(path) = args.config.clone() {
         match config::Config::read(&path).and_then(|config| {
             config

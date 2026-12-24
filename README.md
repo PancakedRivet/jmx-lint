@@ -79,8 +79,7 @@ Setting `run.jmeter-version` enables the JMeter version lint; the CLI's
 provide a version in the config or on the command line.
 
 Configuration is only loaded when `--config` is provided; there is no automatic
-discovery. `--no-config` or `--no-config=true` prevents config loading and
-conflicts with `--config`. `--no-config=false` permits `--config`.
+discovery.
 
 ## Suppressing findings
 
