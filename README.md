@@ -21,6 +21,7 @@ cargo build --release
 ./target/release/jmx-lint --transaction-controller-names path/to/test-plan.jmx
 ./target/release/jmx-lint --transaction-child-names path/to/test-plan.jmx
 ./target/release/jmx-lint --unique-result-names path/to/test-plan.jmx
+./target/release/jmx-lint --jmeter-version 5.6 path/to/test-plan.jmx
 ./target/release/jmx-lint --module-controller-links --unused-variables --concurrency 2 path/to/test-plan.jmx
 ./target/release/jmx-lint --help
 ```
@@ -65,12 +66,17 @@ linters:
     - unused-variables
 run:
   concurrency: 2
+  jmeter-version: "5.6"
 ```
 
 Lint names are the CLI flags without `--`. Configured lints and CLI lint flags
 are combined; `--concurrency` overrides the config value. Concurrency must be
 a positive integer. Unknown settings and lint names, invalid YAML, and unreadable
 config files are errors.
+
+Setting `run.jmeter-version` enables the JMeter version lint; the CLI's
+`--jmeter-version` overrides it. If `jmeter-version` appears in `linters.enable`,
+provide a version in the config or on the command line.
 
 Configuration is only loaded when `--config` is provided; there is no automatic
 discovery. `--no-config` or `--no-config=true` prevents config loading and
@@ -94,6 +100,18 @@ case-sensitive. Inheritance follows the saved JMX tree; Module and Include
 controller references are not expanded.
 
 ## Available lints
+
+### JMeter version
+
+Enable with `--jmeter-version VERSION` or `run.jmeter-version` in the config.
+The lint compares the expected version against the root `jmeter` attribute in
+each file. It accepts an exact match or a prefix of whole dot-separated
+components: for example, `5`, `5.6`, and `5.6.2` match `5.6.2`, but `5.60`
+and `5.6.3` do not. Comparison is case-sensitive.
+
+Missing, dynamic or undecodable versions and an incorrect root element are
+errors. Add `nolint:jmeter-version` to the Test Plan's Comments field to
+suppress this file-level finding.
 
 ### Module controller links
 

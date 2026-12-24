@@ -189,6 +189,7 @@ fn help_version_and_end_of_options() {
             );
             assert!(String::from_utf8_lossy(&output.stdout).contains("--transaction-child-names"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--unique-result-names"));
+            assert!(String::from_utf8_lossy(&output.stdout).contains("--jmeter-version"));
         }
     }
 
@@ -198,6 +199,109 @@ fn help_version_and_end_of_options() {
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("-not-an-option.jmx"));
+}
+
+#[test]
+fn checks_jmeter_versions_and_test_plan_suppressions() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let file = fixtures.join("jmeter-version.jmx");
+    for version in ["5", "5.6", "5.6.2"] {
+        let output = cli()
+            .args(["--jmeter-version", version])
+            .arg(&file)
+            .output()
+            .expect("run CLI");
+        assert!(
+            output.status.success(),
+            "{version}: {}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    for version in ["6", "5.60", "5.6.3", "5.6.20", "5.6.2.0", "5.6."] {
+        let output = cli()
+            .args(["--jmeter-version", version])
+            .arg(&file)
+            .output()
+            .expect("run CLI");
+        assert_eq!(output.status.code(), Some(1), "{version}");
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(
+            errors.contains("5.6.2") && errors.contains(version),
+            "{errors}"
+        );
+        assert!(errors.contains("at byte "));
+    }
+    for version in ["", "  "] {
+        let output = cli()
+            .args(["--jmeter-version", version])
+            .arg(&file)
+            .output()
+            .expect("run CLI");
+        assert_eq!(output.status.code(), Some(2));
+    }
+
+    let suppressed = fixtures.join("jmeter-version-suppressed.jmx");
+    let child_suppressed = fixtures.join("jmeter-version-child-suppressed.jmx");
+    let lints = ["--jmeter-version", "5.6.3", "--javascript-engine"];
+    let output = cli()
+        .args(lints)
+        .arg(&file)
+        .arg(&suppressed)
+        .arg(&child_suppressed)
+        .arg(fixtures.join("valid.jmx"))
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(1));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(errors.contains("JavaScript engine"));
+    assert!(errors.contains("jmeter-version.jmx"));
+    assert!(errors.contains("jmeter-version-child-suppressed.jmx"));
+    assert!(errors.contains("missing JMeter version"));
+    assert!(!errors.lines().any(|line| {
+        line.contains("jmeter-version-suppressed.jmx") && line.contains("does not match")
+    }));
+    let serial = cli()
+        .args(lints)
+        .args(["--concurrency", "1"])
+        .arg(&file)
+        .arg(&suppressed)
+        .arg(&child_suppressed)
+        .arg(fixtures.join("valid.jmx"))
+        .output()
+        .expect("run CLI");
+    assert_eq!(serial.stderr, output.stderr);
+    assert!(cli().arg(&file).output().expect("run CLI").status.success());
+}
+
+#[test]
+fn configures_jmeter_version_and_cli_override() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let file = fixtures.join("jmeter-version.jmx");
+    let configs = fixtures.join("config");
+    let run = |config: &str, version: Option<&str>| {
+        let mut command = cli();
+        command.arg("--config").arg(configs.join(config));
+        if let Some(version) = version {
+            command.args(["--jmeter-version", version]);
+        }
+        command.arg(&file).output().expect("run CLI")
+    };
+    assert!(run("jmeter-version-auto.yml", None).status.success());
+    let mismatch = run("jmeter-version.yml", None);
+    assert_eq!(mismatch.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&mismatch.stderr).contains("5.6.3"));
+    assert!(run("jmeter-version.yml", Some("5.6.2")).status.success());
+    let missing = run("jmeter-version-required.yml", None);
+    assert_eq!(missing.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("requires run.jmeter-version"));
+    assert!(
+        run("jmeter-version-required.yml", Some("5.6"))
+            .status
+            .success()
+    );
+    let empty = run("jmeter-version-empty.yml", None);
+    assert_eq!(empty.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&empty.stderr).contains("must not be empty"));
 }
 
 #[test]

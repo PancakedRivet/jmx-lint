@@ -14,6 +14,7 @@ const LINTS: &[&str] = &[
     "transaction-controller-names",
     "transaction-child-names",
     "unique-result-names",
+    "jmeter-version",
 ];
 
 #[derive(Default)]

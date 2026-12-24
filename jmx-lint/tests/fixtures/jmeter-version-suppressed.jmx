@@ -1,0 +1,13 @@
+<jmeterTestPlan jmeter="5.6.2">
+  <hashTree>
+    <TestPlan testname="Plan">
+      <stringProp name="TestPlan.comments">nolint:jmeter-version</stringProp>
+    </TestPlan>
+    <hashTree>
+      <JSR223Sampler testname="JavaScript">
+        <stringProp name="scriptLanguage">javascript</stringProp>
+      </JSR223Sampler>
+      <hashTree/>
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

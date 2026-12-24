@@ -1,0 +1,5 @@
+linters:
+  enable:
+    - jmeter-version
+run:
+  jmeter-version: "5.6.3"

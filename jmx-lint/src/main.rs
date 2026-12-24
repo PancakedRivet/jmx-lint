@@ -14,6 +14,7 @@ mod config;
 mod http_client;
 mod javascript;
 mod jmeter_elements;
+mod jmeter_version;
 mod jmx;
 mod paths;
 mod properties;
@@ -47,7 +48,7 @@ struct Args {
     concurrency: Option<NonZeroUsize>,
 }
 
-#[derive(clap::Args, Clone, Copy, Default)]
+#[derive(clap::Args, Clone, Default)]
 #[expect(clippy::struct_excessive_bools, reason = "Independent CLI flags")]
 struct Lints {
     /// Check module controller links
@@ -86,10 +87,17 @@ struct Lints {
         help = "Check that sampler and transaction result names are unique"
     )]
     unique_result_names: bool,
+
+    #[arg(
+        long,
+        value_name = "VERSION",
+        help = "Check the JMeter version saved in each JMX file"
+    )]
+    jmeter_version: Option<jmeter_version::Version>,
 }
 
 impl Lints {
-    fn selected(self) -> Vec<Self> {
+    fn selected(&self) -> Vec<Self> {
         [
             Self {
                 module_controller_links: self.module_controller_links,
@@ -123,6 +131,10 @@ impl Lints {
                 unique_result_names: self.unique_result_names,
                 ..Self::default()
             },
+            Self {
+                jmeter_version: self.jmeter_version.clone(),
+                ..Self::default()
+            },
         ]
         .into_iter()
         .filter(|lint| {
@@ -134,6 +146,7 @@ impl Lints {
                 || lint.transaction_controller_names
                 || lint.transaction_child_names
                 || lint.unique_result_names
+                || lint.jmeter_version.is_some()
         })
         .collect()
     }
@@ -190,7 +203,11 @@ fn lint_file(file: &Path, args: &Args) -> io::Result<Vec<String>> {
     let selected = args.lints.selected();
     if selected.is_empty() {
         return File::open(file).and_then(|file| {
-            parse_xml(BufReader::new(file), args.lints, &Suppressions::default())
+            parse_xml(
+                BufReader::new(file),
+                args.lints.clone(),
+                &Suppressions::default(),
+            )
         });
     }
     let input = fs::read(file)?;
@@ -199,7 +216,7 @@ fn lint_file(file: &Path, args: &Args) -> io::Result<Vec<String>> {
     let concurrency =
         NonZeroUsize::new(concurrency).ok_or_else(|| io::Error::other("no lints selected"))?;
     let results = run_parallel(&selected, concurrency, |lint| {
-        parse_xml(input.as_slice(), *lint, &suppressions)
+        parse_xml(input.as_slice(), lint.clone(), &suppressions)
     })?;
     let mut diagnostics = suppressions.diagnostics;
     for result in results {
@@ -231,6 +248,7 @@ struct Collectors {
     transaction_names: Option<transaction_names::Collector>,
     transaction_children: Option<transaction_children::Collector>,
     unique_result_names: Option<unique_result_names::Collector>,
+    jmeter_version: Option<jmeter_version::Collector>,
 }
 
 impl Collectors {
@@ -252,6 +270,7 @@ impl Collectors {
             unique_result_names: lints
                 .unique_result_names
                 .then(unique_result_names::Collector::default),
+            jmeter_version: lints.jmeter_version.map(jmeter_version::Collector::new),
         }
     }
 
@@ -317,6 +336,13 @@ impl Collectors {
                 suppressions.contains("unique-result-names", position),
             )?;
         }
+        if let Some(jmeter_version) = &mut self.jmeter_version {
+            jmeter_version.event(
+                event,
+                position,
+                suppressions.contains("jmeter-version", position),
+            )?;
+        }
         Ok(())
     }
 
@@ -344,6 +370,9 @@ impl Collectors {
         }
         if let Some(unique_result_names) = self.unique_result_names {
             diagnostics.extend(unique_result_names.diagnostics());
+        }
+        if let Some(jmeter_version) = self.jmeter_version {
+            diagnostics.extend(jmeter_version.diagnostics());
         }
         diagnostics
     }
@@ -423,9 +452,13 @@ fn main() -> ExitCode {
         eprintln!("jmx-lint: --config cannot be combined with --no-config=true");
         return ExitCode::from(2);
     }
-    if let Some(path) = &args.config {
-        match config::Config::read(path) {
-            Ok(config) => config.apply(&mut args),
+    if let Some(path) = args.config.clone() {
+        match config::Config::read(&path).and_then(|config| {
+            config
+                .apply(&mut args)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))
+        }) {
+            Ok(()) => {}
             Err(error) => {
                 eprintln!("jmx-lint: {}: {error}", path.display());
                 return ExitCode::FAILURE;
