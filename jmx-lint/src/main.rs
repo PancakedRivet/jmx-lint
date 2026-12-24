@@ -10,6 +10,7 @@ use clap::Parser;
 use quick_xml::events::Event;
 use quick_xml::reader::Reader;
 
+mod config;
 mod http_client;
 mod javascript;
 mod jmeter_elements;
@@ -32,6 +33,14 @@ struct Args {
 
     #[command(flatten)]
     lints: Lints,
+
+    /// Read configuration from a YAML file
+    #[arg(long, value_name = "PATH")]
+    config: Option<PathBuf>,
+
+    /// Do not read a configuration file
+    #[arg(long, num_args = 0..=1, require_equals = true, default_missing_value = "true", default_value_t = false, action = clap::ArgAction::Set)]
+    no_config: bool,
 
     /// Maximum number of lints to run concurrently (default: all selected lints)
     #[arg(long, value_name = "N")]
@@ -409,7 +418,20 @@ fn parse_xml(
 }
 
 fn main() -> ExitCode {
-    let args = Args::parse();
+    let mut args = Args::parse();
+    if args.no_config && args.config.is_some() {
+        eprintln!("jmx-lint: --config cannot be combined with --no-config=true");
+        return ExitCode::from(2);
+    }
+    if let Some(path) = &args.config {
+        match config::Config::read(path) {
+            Ok(config) => config.apply(&mut args),
+            Err(error) => {
+                eprintln!("jmx-lint: {}: {error}", path.display());
+                return ExitCode::FAILURE;
+            }
+        }
+    }
     let discovery = paths::Discovery::from_inputs(&args.files);
     let mut errors = discovery.errors;
     for file in discovery.files {

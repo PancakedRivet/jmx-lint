@@ -1,0 +1,6 @@
+linters:
+  enable:
+    - transaction-controller-names
+    - javascript-engine
+run:
+  concurrency: 1

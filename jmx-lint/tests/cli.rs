@@ -180,6 +180,8 @@ fn help_version_and_end_of_options() {
             assert!(String::from_utf8_lossy(&output.stdout).contains("--unused-properties"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--unused-variables"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--concurrency"));
+            assert!(String::from_utf8_lossy(&output.stdout).contains("--config"));
+            assert!(String::from_utf8_lossy(&output.stdout).contains("--no-config"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--javascript-engine"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--http-client"));
             assert!(
@@ -196,6 +198,123 @@ fn help_version_and_end_of_options() {
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("-not-an-option.jmx"));
+}
+
+#[test]
+fn loads_explicit_config_and_combines_it_with_cli_lints() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let file = fixtures.join("unique-result-names.jmx");
+    let config = fixtures.join("config/valid.yml");
+    let configured = cli()
+        .arg("--config")
+        .arg(&config)
+        .arg("--unique-result-names")
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(configured.status.code(), Some(1));
+    let errors = String::from_utf8_lossy(&configured.stderr);
+    for expected in [
+        "JavaScript engine",
+        "label must end in",
+        "duplicate result name \"shared\"",
+    ] {
+        assert!(
+            errors.contains(expected),
+            "missing {expected:?} in {errors}"
+        );
+    }
+
+    let explicit = cli()
+        .args([
+            "--javascript-engine",
+            "--transaction-controller-names",
+            "--unique-result-names",
+            "--concurrency",
+            "1",
+        ])
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(configured.stderr, explicit.stderr);
+
+    let override_config = cli()
+        .args(["--no-config=false", "--config"])
+        .arg(&config)
+        .args(["--unique-result-names", "--concurrency", "3"])
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(configured.stderr, override_config.stderr);
+
+    let relative = cli()
+        .current_dir(fixtures.join("config"))
+        .args(["--config", "valid.yml", "--unique-result-names"])
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(configured.stderr, relative.stderr);
+}
+
+#[test]
+fn rejects_invalid_config_and_honors_no_config() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    let file = fixtures.join("valid.jmx");
+    let configs = fixtures.join("config");
+    for name in [
+        "missing.yml",
+        "bad-yaml.yml",
+        "unknown-lint.yml",
+        "unknown-key.yml",
+        "bad-concurrency.yml",
+    ] {
+        let output = cli()
+            .arg("--config")
+            .arg(configs.join(name))
+            .arg(&file)
+            .output()
+            .expect("run CLI");
+        assert_eq!(output.status.code(), Some(1), "{name}");
+        let errors = String::from_utf8_lossy(&output.stderr);
+        assert!(errors.contains(name), "{errors}");
+        assert!(output.stdout.is_empty(), "{name}");
+    }
+
+    for option in [
+        None,
+        Some("--no-config"),
+        Some("--no-config=true"),
+        Some("--no-config=false"),
+    ] {
+        let mut command = cli();
+        command.current_dir(&configs);
+        if let Some(option) = option {
+            command.arg(option);
+        }
+        let output = command.arg(&file).output().expect("run CLI");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+    for option in ["--no-config", "--no-config=true"] {
+        let output = cli()
+            .args([option, "--config"])
+            .arg(configs.join("missing.yml"))
+            .arg(&file)
+            .output()
+            .expect("run CLI");
+        assert_eq!(output.status.code(), Some(2));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("cannot be combined"));
+        assert!(output.stdout.is_empty());
+    }
+    let output = cli()
+        .arg("--no-config=invalid")
+        .arg(&file)
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(2));
 }
 
 #[test]

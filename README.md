@@ -12,6 +12,7 @@ cargo build --release
 ./target/release/jmx-lint path/to/test-plan.jmx
 ./target/release/jmx-lint 'path/to/plans/*.jmx'
 ./target/release/jmx-lint path/to/plans other-plan.jmx
+./target/release/jmx-lint --config path/to/config.yml path/to/test-plan.jmx
 ./target/release/jmx-lint --module-controller-links path/to/test-plan.jmx
 ./target/release/jmx-lint --unused-properties path/to/test-plan.jmx
 ./target/release/jmx-lint --unused-variables path/to/test-plan.jmx
@@ -44,14 +45,36 @@ after a file or scan error, reports errors after analysis, and exits
 unsuccessfully if any input has errors or findings. It does not perform
 complete XML validation.
 
-Select lint rules with their command-line flags. Without a lint flag, the
-program only parses the file. All selected rules report their findings after
+Select lint rules with command-line flags or a config file. Without either,
+the program only parses the file. All selected rules report their findings after
 the file has been analyzed, and the program exits with a nonzero status if
 any issues are found. File-read and malformed XML errors can prevent analysis.
 Selected lints run in parallel by default, with one worker per lint.
 Use `--concurrency N` to limit the number running at once for each file; `N`
 must be a positive integer. Files are processed sequentially, and each file is
 read into memory once for linting.
+
+## Configuration
+
+Use `--config PATH` to read a YAML file, for example:
+
+```yaml
+linters:
+  enable:
+    - module-controller-links
+    - unused-variables
+run:
+  concurrency: 2
+```
+
+Lint names are the CLI flags without `--`. Configured lints and CLI lint flags
+are combined; `--concurrency` overrides the config value. Concurrency must be
+a positive integer. Unknown settings and lint names, invalid YAML, and unreadable
+config files are errors.
+
+Configuration is only loaded when `--config` is provided; there is no automatic
+discovery. `--no-config` or `--no-config=true` prevents config loading and
+conflicts with `--config`. `--no-config=false` permits `--config`.
 
 ## Suppressing findings
 
