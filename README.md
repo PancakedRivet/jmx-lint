@@ -24,9 +24,11 @@ cargo build --release
 ./target/release/jmx-lint --help
 ```
 
-Alternatively, run directly with `cargo run -- path/to/file.xml`.
+Alternatively, run directly with `cargo run -- path/to/file.jmx`.
 
-The Clap-based CLI accepts one or more files, directories, or wildcard paths.
+The Clap-based CLI accepts one or more JMX files, directories, or wildcard paths.
+File arguments and wildcard matches must have the case-sensitive `.jmx`
+extension; other files are errors.
 A directory is scanned recursively for `.jmx` files. A quoted wildcard such as
 `path/to/plans/*.jmx` matches files both in that directory and its descendants;
 `*`, `?`, character classes, and `**` are supported in wildcard paths. Quote
@@ -93,7 +95,7 @@ It recognizes literal names in `props.get`, `props.getProperty`,
 locations. Dynamic or unsupported property names are reported as errors
 because their usage cannot be checked.
 
-The analysis only examines the supplied XML or JMX file, not external scripts.
+The analysis only examines the supplied JMX file, not external scripts.
 It is a static check of property calls in XML content; it cannot determine
 runtime control flow and may also inspect code-like text in non-script fields.
 It is not a full parser for embedded scripting languages.

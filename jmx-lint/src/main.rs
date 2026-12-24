@@ -24,9 +24,9 @@ mod unique_result_names;
 use suppressions::Suppressions;
 
 #[derive(Parser)]
-#[command(version, about = "Parse and lint XML or JMX files")]
+#[command(version, about = "Parse and lint JMX files")]
 struct Args {
-    /// Files, directories, or quoted recursive wildcard paths
+    /// JMX files, directories, or quoted recursive wildcard paths
     #[arg(value_name = "PATH", required = true)]
     files: Vec<PathBuf>,
 

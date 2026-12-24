@@ -8,11 +8,12 @@ fn cli() -> Command {
 #[test]
 fn parses_file_and_reports_invalid_xml() {
     let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
-    for file in ["valid.jmx", "valid.xml"] {
-        let output = cli().arg(fixtures.join(file)).output().expect("run CLI");
-        assert!(output.status.success());
-        assert!(String::from_utf8_lossy(&output.stdout).contains("Parsed"));
-    }
+    let output = cli()
+        .arg(fixtures.join("valid.jmx"))
+        .output()
+        .expect("run CLI");
+    assert!(output.status.success());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Parsed"));
 
     let output = cli()
         .arg(fixtures.join("invalid.jmx"))
@@ -20,6 +21,43 @@ fn parses_file_and_reports_invalid_xml() {
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("invalid.jmx"));
+}
+
+#[test]
+fn rejects_non_jmx_files_without_skipping_other_inputs() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures");
+    for lints in [&[][..], &["--unique-result-names"][..]] {
+        let output = cli()
+            .args(lints)
+            .arg(fixtures.join("valid.xml"))
+            .arg(fixtures.join("missing.JMX"))
+            .arg(fixtures.join("missing"))
+            .arg(fixtures.join("valid.jmx"))
+            .output()
+            .expect("run CLI");
+        assert_eq!(output.status.code(), Some(1));
+        let errors = String::from_utf8_lossy(&output.stderr);
+        for name in ["valid.xml", "missing.JMX", "missing"] {
+            assert!(errors.contains(name), "missing {name:?} in {errors}");
+        }
+        assert_eq!(errors.matches("file must have a .jmx extension").count(), 3);
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        assert!(stdout.contains("valid.jmx"));
+        assert!(!stdout.contains("valid.xml"));
+    }
+
+    let output = cli()
+        .arg(fixtures.join("multi/valid/*"))
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(1));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(errors.contains("ignored.xml"));
+    assert!(errors.contains("file must have a .jmx extension"));
+    assert!(!errors.contains("XML error"));
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    assert!(stdout.contains("root.jmx"));
+    assert!(stdout.contains("grandchild.jmx"));
 }
 
 #[test]
@@ -31,11 +69,13 @@ fn reports_argument_and_file_errors() {
     }
 
     let output = cli()
-        .arg("nonexistent-jmx-lint-test-file.xml")
+        .arg("nonexistent-jmx-lint-test-file.jmx")
         .output()
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("nonexistent-jmx-lint-test-file.xml"));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    assert!(errors.contains("nonexistent-jmx-lint-test-file.jmx"));
+    assert!(!errors.contains("file must have a .jmx extension"));
 }
 
 #[test]
@@ -101,7 +141,7 @@ fn continues_after_discovery_parsing_and_lint_errors() {
         .arg(fixtures.join("valid/root.jmx"))
         .arg(fixtures.join("valid/no-match-*.jmx"))
         .arg(fixtures.join("empty"))
-        .arg(fixtures.join("missing.xml"))
+        .arg(fixtures.join("missing.jmx"))
         .output()
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
@@ -112,7 +152,7 @@ fn continues_after_discovery_parsing_and_lint_errors() {
         "Bad label",
         "no matching files",
         "no matching JMX files",
-        "missing.xml",
+        "missing.jmx",
     ] {
         assert!(errors.contains(expected), "missing {expected} in {errors}");
     }
@@ -135,6 +175,7 @@ fn help_version_and_end_of_options() {
         assert!(output.status.success());
         assert!(!output.stdout.is_empty());
         if option == "--help" {
+            assert!(String::from_utf8_lossy(&output.stdout).contains("Parse and lint JMX files"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--module-controller-links"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--unused-properties"));
             assert!(String::from_utf8_lossy(&output.stdout).contains("--unused-variables"));
@@ -150,11 +191,11 @@ fn help_version_and_end_of_options() {
     }
 
     let output = cli()
-        .args(["--", "-not-an-option.xml"])
+        .args(["--", "-not-an-option.jmx"])
         .output()
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
-    assert!(String::from_utf8_lossy(&output.stderr).contains("-not-an-option.xml"));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("-not-an-option.jmx"));
 }
 
 #[test]

@@ -34,6 +34,13 @@ impl Discovery {
                 candidates.push(path);
             }
             for candidate in candidates {
+                if candidate.extension() != Some(OsStr::new("jmx")) {
+                    result.errors.push(format!(
+                        "{}: file must have a .jmx extension",
+                        candidate.display()
+                    ));
+                    continue;
+                }
                 let identity = match fs::canonicalize(&candidate) {
                     Ok(path) => path,
                     Err(error) => {
