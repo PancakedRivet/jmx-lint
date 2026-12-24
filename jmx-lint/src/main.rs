@@ -1,7 +1,7 @@
 use std::fs::{self, File};
 use std::io::{self, BufRead, BufReader};
 use std::num::NonZeroUsize;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
@@ -13,6 +13,7 @@ use quick_xml::reader::Reader;
 mod http_client;
 mod javascript;
 mod jmx;
+mod paths;
 mod properties;
 mod suppressions;
 mod transaction_children;
@@ -21,10 +22,11 @@ mod transaction_names;
 use suppressions::Suppressions;
 
 #[derive(Parser)]
-#[command(version, about = "Parse and lint an XML or JMX file")]
+#[command(version, about = "Parse and lint XML or JMX files")]
 struct Args {
-    #[arg(value_name = "XML_FILE")]
-    file: PathBuf,
+    /// Files, directories, or quoted recursive wildcard paths
+    #[arg(value_name = "PATH", required = true)]
+    files: Vec<PathBuf>,
 
     #[command(flatten)]
     lints: Lints,
@@ -162,14 +164,14 @@ fn run_parallel<T: Sync, R: Send>(
     })
 }
 
-fn lint_file(args: &Args) -> io::Result<Vec<String>> {
+fn lint_file(file: &Path, args: &Args) -> io::Result<Vec<String>> {
     let selected = args.lints.selected();
     if selected.is_empty() {
-        return File::open(&args.file).and_then(|file| {
+        return File::open(file).and_then(|file| {
             parse_xml(BufReader::new(file), args.lints, &Suppressions::default())
         });
     }
-    let input = fs::read(&args.file)?;
+    let input = fs::read(file)?;
     let suppressions = Suppressions::read(input.as_slice())?;
     let concurrency = args.concurrency.map_or(selected.len(), NonZeroUsize::get);
     let concurrency =
@@ -381,21 +383,30 @@ fn parse_xml(
 
 fn main() -> ExitCode {
     let args = Args::parse();
-    match lint_file(&args) {
-        Ok(diagnostics) if diagnostics.is_empty() => {
-            println!("Parsed {}", args.file.display());
-            ExitCode::SUCCESS
-        }
-        Ok(diagnostics) => {
-            for diagnostic in diagnostics {
-                eprintln!("jmx-lint: {}: {diagnostic}", args.file.display());
+    let discovery = paths::Discovery::from_inputs(&args.files);
+    let mut errors = discovery.errors;
+    for file in discovery.files {
+        match lint_file(&file, &args) {
+            Ok(diagnostics) if diagnostics.is_empty() => {
+                println!("Parsed {}", file.display());
             }
-            ExitCode::FAILURE
+            Ok(diagnostics) => {
+                for diagnostic in diagnostics {
+                    errors.push(format!("{}: {diagnostic}", file.display()));
+                }
+            }
+            Err(error) => {
+                errors.push(format!("{}: {error}", file.display()));
+            }
         }
-        Err(error) => {
-            eprintln!("jmx-lint: {}: {error}", args.file.display());
-            ExitCode::FAILURE
+    }
+    if errors.is_empty() {
+        ExitCode::SUCCESS
+    } else {
+        for error in errors {
+            eprintln!("jmx-lint: {error}");
         }
+        ExitCode::FAILURE
     }
 }
 

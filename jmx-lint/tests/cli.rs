@@ -24,7 +24,7 @@ fn parses_file_and_reports_invalid_xml() {
 
 #[test]
 fn reports_argument_and_file_errors() {
-    for args in [vec![], vec!["--unknown"], vec!["first.xml", "second.xml"]] {
+    for args in [vec![], vec!["--unknown"]] {
         let output = cli().args(args).output().expect("run CLI");
         assert_eq!(output.status.code(), Some(2));
         assert!(String::from_utf8_lossy(&output.stderr).contains("Usage:"));
@@ -36,6 +36,96 @@ fn reports_argument_and_file_errors() {
         .expect("run CLI");
     assert_eq!(output.status.code(), Some(1));
     assert!(String::from_utf8_lossy(&output.stderr).contains("nonexistent-jmx-lint-test-file.xml"));
+}
+
+#[test]
+fn recursively_expands_paths_and_avoids_duplicate_files() {
+    let project = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let valid = project.join("tests/fixtures/multi/valid");
+    let relative_patterns = [
+        "tests/fixtures/multi/valid/*.jmx",
+        "tests\\fixtures\\multi\\valid\\*.jmx",
+        "tests/fixtures/multi/valid/**/*.jmx",
+    ];
+    for pattern in relative_patterns {
+        let output = cli()
+            .current_dir(project)
+            .arg(pattern)
+            .output()
+            .expect("run CLI");
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+        let stdout = String::from_utf8_lossy(&output.stdout);
+        for name in ["root.jmx", "child.jmx", "grandchild.jmx"] {
+            assert!(stdout.contains(name), "missing {name} in {stdout}");
+        }
+        assert_eq!(stdout.lines().count(), 3);
+    }
+
+    let absolute_windows = format!("{}\\*.jmx", valid.display()).replace('/', "\\");
+    let output = cli()
+        .arg(&absolute_windows)
+        .arg(&valid)
+        .arg(valid.join("root.jmx"))
+        .output()
+        .expect("run CLI");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(String::from_utf8_lossy(&output.stdout).lines().count(), 3);
+
+    let output = cli()
+        .arg(valid.join("n*/c*.jmx"))
+        .output()
+        .expect("run CLI");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("child.jmx"));
+    assert!(!String::from_utf8_lossy(&output.stdout).contains("root.jmx"));
+}
+
+#[test]
+fn continues_after_discovery_parsing_and_lint_errors() {
+    let fixtures = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/multi");
+    let output = cli()
+        .arg("--transaction-controller-names")
+        .arg(fixtures.join("fail/*.jmx"))
+        .arg(fixtures.join("valid/root.jmx"))
+        .arg(fixtures.join("valid/no-match-*.jmx"))
+        .arg(fixtures.join("empty"))
+        .arg(fixtures.join("missing.xml"))
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(1));
+    let errors = String::from_utf8_lossy(&output.stderr);
+    for expected in [
+        "invalid.jmx",
+        "lint.jmx",
+        "Bad label",
+        "no matching files",
+        "no matching JMX files",
+        "missing.xml",
+    ] {
+        assert!(errors.contains(expected), "missing {expected} in {errors}");
+    }
+    assert!(String::from_utf8_lossy(&output.stdout).contains("root.jmx"));
+
+    let output = cli()
+        .arg(fixtures.join("valid/[invalid.jmx"))
+        .arg(fixtures.join("valid/root.jmx"))
+        .output()
+        .expect("run CLI");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(!output.stderr.is_empty());
+    assert!(String::from_utf8_lossy(&output.stdout).contains("root.jmx"));
 }
 
 #[test]

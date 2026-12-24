@@ -10,6 +10,8 @@ are listed below.
 ```sh
 cargo build --release
 ./target/release/jmx-lint path/to/test-plan.jmx
+./target/release/jmx-lint 'path/to/plans/*.jmx'
+./target/release/jmx-lint path/to/plans other-plan.jmx
 ./target/release/jmx-lint --module-controller-links path/to/test-plan.jmx
 ./target/release/jmx-lint --unused-properties path/to/test-plan.jmx
 ./target/release/jmx-lint --unused-variables path/to/test-plan.jmx
@@ -23,17 +25,30 @@ cargo build --release
 
 Alternatively, run directly with `cargo run -- path/to/file.xml`.
 
-The Clap-based CLI accepts one XML file, including JMeter JMX files. Use `--` before
-the path if its name starts with `-`. It reports file and XML parsing errors
-with a nonzero exit status; it does not perform complete XML validation.
+The Clap-based CLI accepts one or more files, directories, or wildcard paths.
+A directory is scanned recursively for `.jmx` files. A quoted wildcard such as
+`path/to/plans/*.jmx` matches files both in that directory and its descendants;
+`*`, `?`, character classes, and `**` are supported in wildcard paths. Quote
+wildcards so the shell does not expand them before the program sees them.
+Both `/` and `\` are accepted as path separators, with absolute paths using
+the host operating system's conventions. Wildcard matching is case-sensitive.
+Directory symlinks found during a scan are not followed. An unmatched wildcard,
+empty directory, or inaccessible path is an error. Overlapping inputs are
+deduplicated. Use `--` before a path if its name starts with `-`.
+
+Each file is analyzed independently. The program continues with other files
+after a file or scan error, reports errors after analysis, and exits
+unsuccessfully if any input has errors or findings. It does not perform
+complete XML validation.
 
 Select lint rules with their command-line flags. Without a lint flag, the
 program only parses the file. All selected rules report their findings after
 the file has been analyzed, and the program exits with a nonzero status if
 any issues are found. File-read and malformed XML errors can prevent analysis.
 Selected lints run in parallel by default, with one worker per lint.
-Use `--concurrency N` to limit the number running at once; `N` must be a
-positive integer. The file is read into memory once for linting.
+Use `--concurrency N` to limit the number running at once for each file; `N`
+must be a positive integer. Files are processed sequentially, and each file is
+read into memory once for linting.
 
 ## Suppressing findings
 
